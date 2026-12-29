@@ -25,3 +25,27 @@ def init_db(db_path: Path = DB_PATH) -> None:
             """
         )
         conn.commit()
+
+def add_task(
+    title: str,
+    category: str = "General",
+    priority: str = "Medium",
+    deadline: str | None = None,
+    db_path: Path = DB_PATH,
+) -> int:
+    with get_connection(db_path) as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO tasks (title, category, priority, deadline)
+            VALUES (?, ?, ?, ?)
+            """,
+            (title, category, priority, deadline),
+        )
+        conn.commit()
+        return int(cursor.lastrowid)
+
+
+def get_all_tasks(db_path: Path = DB_PATH) -> list[tuple]:
+    with get_connection(db_path) as conn:
+        cursor = conn.execute("SELECT * FROM tasks ORDER BY id DESC")
+        return cursor.fetchall()
