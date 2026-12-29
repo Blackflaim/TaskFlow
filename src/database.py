@@ -49,3 +49,19 @@ def get_all_tasks(db_path: Path = DB_PATH) -> list[tuple]:
     with get_connection(db_path) as conn:
         cursor = conn.execute("SELECT * FROM tasks ORDER BY id DESC")
         return cursor.fetchall()
+
+def update_task_status(
+    task_id: int, status: str, db_path: Path = DB_PATH
+) -> None:
+    with get_connection(db_path) as conn:
+        conn.execute(
+            "UPDATE tasks SET status = ? WHERE id = ?",
+            (status, task_id),
+        )
+        conn.commit()
+
+
+def delete_task(task_id: int, db_path: Path = DB_PATH) -> None:
+    with get_connection(db_path) as conn:
+        conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+        conn.commit()
